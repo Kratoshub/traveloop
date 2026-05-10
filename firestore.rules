@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read, create, update, delete: if isOwner(userId);
+
+      match /profile/{profileId} {
+        allow read, create, update, delete: if isOwner(userId);
+      }
+
+      match /meta/{metaId} {
+        allow read, create, update, delete: if isOwner(userId);
+      }
+
+      match /trips/{tripId} {
+        allow read, create, update, delete: if isOwner(userId);
+      }
+    }
+  }
+}
